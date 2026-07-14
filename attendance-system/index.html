@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AcuAttend | Automated Student Attendance & Analytics</title>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js for analytics graphs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons for premium iconography -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand-section">
+        <div class="brand-logo">
+          <i data-lucide="shield-check"></i>
+        </div>
+        <span class="brand-name">AcuAttend</span>
+      </div>
+
+      <nav class="menu-section">
+        <span class="menu-title">Main Portal</span>
+        <div class="menu-item active" data-target="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </div>
+        <div class="menu-item" data-target="scanner">
+          <i data-lucide="scan-face"></i>
+          <span>Auto Scanner</span>
+        </div>
+        <div class="menu-item" data-target="register">
+          <i data-lucide="clipboard-list"></i>
+          <span>Manual Register</span>
+        </div>
+        <div class="menu-item" data-target="database">
+          <i data-lucide="users"></i>
+          <span>Student Directory</span>
+        </div>
+        <div class="menu-item" data-target="analytics">
+          <i data-lucide="bar-chart-3"></i>
+          <span>Analytics & Reports</span>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile-badge">
+          <div class="user-avatar">AD</div>
+          <div class="user-info">
+            <span class="user-name">Dr. Amit Das</span>
+            <span class="user-role">Administrator</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Panel -->
+    <main class="main-content">
+      
+      <!-- Top Sticky Header -->
+      <header class="header">
+        <div class="page-title-section">
+          <h1 class="page-title" id="current-page-title">Dashboard</h1>
+          <span class="page-subtitle" id="current-page-subtitle">Welcome back, Dr. Das. Here's today's overview.</span>
+        </div>
+        
+        <div class="header-actions">
+          <div class="server-time">
+            <i data-lucide="clock"></i>
+            <span id="live-clock">--:--:--</span>
+          </div>
+          <div class="notification-bell" id="notification-trigger">
+            <i data-lucide="bell"></i>
+            <span class="badge-dot"></span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Page Body -->
+      <div class="content-body">
+
+        <!-- ================= DASHBOARD PAGE ================= -->
+        <section id="dashboard" class="page-view active">
+          <div class="stats-grid">
+            <div class="stat-card primary">
+              <div class="stat-info">
+                <span class="stat-label">Total Students</span>
+                <span class="stat-value" id="dash-total-students">--</span>
+                <span class="stat-trend up"><i data-lucide="arrow-up-right"></i> +2 new enrolled</span>
+              </div>
+              <div class="stat-icon"><i data-lucide="users"></i></div>
+            </div>
+            
+            <div class="stat-card success">
+              <div class="stat-info">
+                <span class="stat-label">Present Today</span>
+                <span class="stat-value" id="dash-present-today">--</span>
+                <span class="stat-trend up" id="dash-present-rate">--% rate</span>
+              </div>
+              <div class="stat-icon"><i data-lucide="user-check"></i></div>
+            </div>
+
+            <div class="stat-card warning">
+              <div class="stat-info">
+                <span class="stat-label">Avg Attendance</span>
+                <span class="stat-value" id="dash-avg-attendance">--%</span>
+                <span class="stat-trend" id="dash-avg-trend">Overall rate</span>
+              </div>
+              <div class="stat-icon"><i data-lucide="activity"></i></div>
+            </div>
+
+            <div class="stat-card danger">
+              <div class="stat-info">
+                <span class="stat-label">At-Risk Students</span>
+                <span class="stat-value" id="dash-at-risk">--</span>
+                <span class="stat-trend down"><i data-lucide="alert-triangle"></i> attendance &lt; 75%</span>
+              </div>
+              <div class="stat-icon"><i data-lucide="alert-circle"></i></div>
+            </div>
+          </div>
+
+          <!-- Charts and Analytics Grid -->
+          <div class="charts-grid">
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3 class="chart-title">Daily Attendance Trends</h3>
+                <div class="chart-controls">
+                  <select class="form-select" id="trend-dept-select" style="min-width: 130px; padding: 0.35rem 0.75rem;">
+                    <option value="ALL">All Departments</option>
+                    <option value="CS">Computer Science</option>
+                    <option value="ECE">Electronics</option>
+                    <option value="ME">Mechanical</option>
+                    <option value="EE">Electrical</option>
+                  </select>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="trend-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3 class="chart-title">Status Breakdown</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="breakdown-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Logs Card -->
+          <div class="chart-card" style="margin-top: 1.5rem;">
+            <div class="chart-header">
+              <h3 class="chart-title">Recent Attendance Logs</h3>
+              <button class="btn" onclick="app.navigateTo('scanner')"><i data-lucide="plus-circle"></i> Start Auto Scanner</button>
+            </div>
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Dept</th>
+                    <th>Subject</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-recent-logs">
+                  <!-- Generated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ================= SCANNER SIMULATOR PAGE ================= -->
+        <section id="scanner" class="page-view">
+          <div class="simulators-container">
+            
+            <div class="simulator-sidebar">
+              <span class="filter-label" style="margin-bottom: 0.5rem; display: block;">Select Source</span>
+              <button class="simulator-tab active" data-simulator="face-id">
+                <i data-lucide="camera" style="margin-right: 8px;"></i> Face Scanner
+              </button>
+              <button class="simulator-tab" data-simulator="qr-code">
+                <i data-lucide="qr-code" style="margin-right: 8px;"></i> QR Code Session
+              </button>
+              <button class="simulator-tab" data-simulator="rfid">
+                <i data-lucide="credit-card" style="margin-right: 8px;"></i> RFID Terminal
+              </button>
+            </div>
+
+            <div class="simulator-workspace">
+              
+              <!-- Setup Config top-bar -->
+              <div class="filters-bar" style="border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+                <div class="filter-group">
+                  <label class="filter-label">Active Subject</label>
+                  <select class="form-select" id="scan-subject-select">
+                    <!-- Loaded dynamically -->
+                  </select>
+                </div>
+                <div class="filter-group">
+                  <label class="filter-label">Session Date</label>
+                  <input type="date" class="form-input" id="scan-date" value="">
+                </div>
+              </div>
+
+              <!-- VIEW 1: Face Recognition Scanner -->
+              <div class="simulator-view active" id="view-face-id">
+                <div class="face-scan-frame" id="scanner-frame">
+                  <div class="camera-laser"></div>
+                  <div class="camera-guide"></div>
+                  <div class="face-detect-box" id="scanner-detect-box">
+                    <span id="detected-student-name">Scanning...</span>
+                  </div>
+                  <!-- Camera elements -->
+                  <video id="webcam-stream" class="video-element-mock" autoplay playsinline muted></video>
+                  <canvas id="camera-overlay" class="camera-canvas-overlay"></canvas>
+                </div>
+
+                <div class="scan-controls">
+                  <button class="btn btn-primary" id="btn-start-camera"><i data-lucide="video"></i> Initialize Camera</button>
+                  <button class="btn btn-danger" id="btn-stop-camera" disabled><i data-lucide="video-off"></i> Shut Down</button>
+                  <button class="btn" id="btn-simulate-face" disabled><i data-lucide="user-check"></i> Simulate Face Detection</button>
+                </div>
+
+                <div class="scan-feed-log">
+                  <div class="scan-feed-line info">[System] Face scanner server ready. Choose subject and init feed.</div>
+                  <div id="face-log-lines"></div>
+                </div>
+              </div>
+
+              <!-- VIEW 2: QR Scanner Session -->
+              <div class="simulator-view" id="view-qr-code">
+                <div class="qr-panel">
+                  <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+                    <div class="qr-code-holder">
+                      <img src="" id="qr-code-image" alt="Dynamic Class Attendance QR Code">
+                      <div class="qr-timer-ring">
+                        <i data-lucide="refresh-cw"></i> Rotates in: <span id="qr-timer-seconds">15</span>s
+                      </div>
+                    </div>
+                    <div class="scan-controls">
+                      <button class="btn btn-success" id="btn-start-qr"><i data-lucide="play"></i> Activate Session</button>
+                      <button class="btn btn-danger" id="btn-stop-qr" disabled><i data-lucide="square"></i> End Session</button>
+                    </div>
+                  </div>
+
+                  <div style="display: flex; flex-direction: column; width: 100%;">
+                    <span class="filter-label">Real-time Joined Students (<span id="qr-scanned-count">0</span>)</span>
+                    <div class="scan-feed-log" style="height: 220px; margin-top: 0.5rem; flex-grow: 1;">
+                      <div class="scan-feed-line info">[System] Waiting for session start to stream QR scans.</div>
+                      <div id="qr-log-lines"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- VIEW 3: RFID Virtual Terminal -->
+              <div class="simulator-view" id="view-rfid">
+                <div class="rfid-system">
+                  <div style="display: flex; gap: 3rem; align-items: center; justify-content: center; flex-wrap: wrap;">
+                    
+                    <!-- RFID Hardware Reader -->
+                    <div class="rfid-terminal-box">
+                      <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+                        <span style="font-size: 0.65rem; text-transform: uppercase; color: var(--text-dark); letter-spacing: 0.5px;">RFID Terminal</span>
+                        <div class="rfid-led standby" id="terminal-led"></div>
+                      </div>
+                      
+                      <div class="rfid-screen" id="terminal-screen">
+                        STANDBY<br>TAP STUDENT CARD
+                      </div>
+                      
+                      <div style="font-size: 0.55rem; color: var(--text-muted);">
+                        Frequency: 13.56 MHz
+                      </div>
+                    </div>
+
+                    <!-- Selected Student RFID Smart Card -->
+                    <div class="rfid-card-visual" id="rfid-smart-card">
+                      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div class="rfid-card-chip"></div>
+                        <i data-lucide="wifi" style="transform: rotate(90deg); color: var(--text-muted);"></i>
+                      </div>
+                      <div>
+                        <div style="font-family: var(--font-heading); font-weight: 700; font-size: 0.95rem; margin-bottom: 0.25rem;" id="card-student-name">Select a Student</div>
+                        <div style="font-size: 0.65rem; color: var(--text-muted); font-family: monospace;" id="card-student-uid">UID: -- -- -- --</div>
+                      </div>
+                    </div>
+
+                  </div>
+
+                  <!-- Terminal Controller card selector -->
+                  <div class="filters-bar" style="justify-content: center; margin-top: 1.5rem;">
+                    <div class="filter-group">
+                      <label class="filter-label">Select Student Card</label>
+                      <select class="form-select" id="rfid-student-select">
+                        <option value="">-- Choose Student --</option>
+                        <!-- Loaded dynamically -->
+                      </select>
+                    </div>
+                    <button class="btn btn-primary" id="btn-tap-rfid" style="margin-top: 14px;" disabled><i data-lucide="contact"></i> Tap RFID Card</button>
+                  </div>
+
+                  <div class="scan-feed-log" style="height: 100px; width: 100%;">
+                    <div class="scan-feed-line info">[System] Select a student and click Tap RFID to simulate attendance swipe.</div>
+                    <div id="rfid-log-lines"></div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ================= MANUAL REGISTER PAGE ================= -->
+        <section id="register" class="page-view">
+          <div class="filters-bar">
+            <div class="filter-group">
+              <label class="filter-label">Department</label>
+              <select class="form-select" id="reg-dept-select">
+                <option value="CS">Computer Science</option>
+                <option value="ECE">Electronics</option>
+                <option value="ME">Mechanical</option>
+                <option value="EE">Electrical</option>
+              </select>
+            </div>
+            
+            <div class="filter-group">
+              <label class="filter-label">Subject</label>
+              <select class="form-select" id="reg-subject-select">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label">Lecture Date</label>
+              <input type="date" class="form-input" id="reg-date">
+            </div>
+
+            <div class="search-input-wrapper" style="margin-top: 14px;">
+              <i data-lucide="search"></i>
+              <input type="text" class="form-input" id="reg-search" placeholder="Search student by name or ID...">
+            </div>
+
+            <button class="btn btn-success" id="btn-save-register" style="margin-top: 14px;"><i data-lucide="save"></i> Save Changes</button>
+          </div>
+
+          <div class="table-container">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th style="width: 140px;">Student ID</th>
+                  <th>Student Name</th>
+                  <th>Email</th>
+                  <th>Current Status</th>
+                  <th>Swipe Check-In</th>
+                  <th style="width: 260px; text-align: center;">Mark Attendance Override</th>
+                </tr>
+              </thead>
+              <tbody id="register-table-body">
+                <!-- Generated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+
+        <!-- ================= STUDENT DIRECTORY ================= -->
+        <section id="database" class="page-view">
+          <div class="filters-bar" style="justify-content: space-between;">
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+              <div class="filter-group">
+                <label class="filter-label">Dept Filter</label>
+                <select class="form-select" id="dir-dept-select">
+                  <option value="ALL">All Departments</option>
+                  <option value="CS">Computer Science</option>
+                  <option value="ECE">Electronics</option>
+                  <option value="ME">Mechanical</option>
+                  <option value="EE">Electrical</option>
+                </select>
+              </div>
+              <div class="search-input-wrapper" style="margin-top: 14px;">
+                <i data-lucide="search"></i>
+                <input type="text" class="form-input" id="dir-search" placeholder="Search student directory...">
+              </div>
+            </div>
+            
+            <button class="btn btn-primary" id="btn-add-student" style="margin-top: 14px;"><i data-lucide="user-plus"></i> Add New Student</button>
+          </div>
+
+          <div class="table-container">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Name</th>
+                  <th>Department</th>
+                  <th>Email ID</th>
+                  <th>RFID Tag Code</th>
+                  <th>Overall Rate</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="directory-table-body">
+                <!-- Generated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+
+        <!-- ================= ANALYTICS & REPORTS ================= -->
+        <section id="analytics" class="page-view">
+          
+          <div class="charts-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 2rem;">
+            <!-- Low Attendance Tracker -->
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3 class="chart-title" style="color: var(--danger);"><i data-lucide="alert-triangle"></i> At-Risk Students (&lt; 75%)</h3>
+                <button class="btn btn-danger" id="btn-email-all-risk"><i data-lucide="mail"></i> Email Warnings</button>
+              </div>
+              <div class="at-risk-container" id="at-risk-list">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Department Wise Comparison -->
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3 class="chart-title">Department Wise Avg Attendance</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="dept-bar-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Attendance Logs Data Table and Export -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3 class="chart-title">Full Attendance Logs Explorer</h3>
+              <div style="display: flex; gap: 1rem;">
+                <button class="btn btn-success" id="btn-export-csv"><i data-lucide="download"></i> Export Data (CSV)</button>
+              </div>
+            </div>
+
+            <div class="filters-bar" style="margin-bottom: 1.5rem;">
+              <div class="filter-group">
+                <label class="filter-label">Filter Department</label>
+                <select class="form-select" id="rep-dept-select">
+                  <option value="ALL">All Departments</option>
+                  <option value="CS">Computer Science</option>
+                  <option value="ECE">Electronics</option>
+                  <option value="ME">Mechanical</option>
+                  <option value="EE">Electrical</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label class="filter-label">Filter Subject</label>
+                <select class="form-select" id="rep-subject-select">
+                  <option value="ALL">All Subjects</option>
+                  <!-- Dynamically populated -->
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label class="filter-label">Filter Status</label>
+                <select class="form-select" id="rep-status-select">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Present">Present</option>
+                  <option value="Late">Late</option>
+                  <option value="Absent">Absent</option>
+                </select>
+              </div>
+
+              <div class="search-input-wrapper" style="margin-top: 14px;">
+                <i data-lucide="search"></i>
+                <input type="text" class="form-input" id="rep-search" placeholder="Search logs by student name or ID...">
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Student ID</th>
+                    <th>Student Name</th>
+                    <th>Department</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Logged Time</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-table-body">
+                  <!-- Generated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ADD / EDIT STUDENT MODAL -->
+  <div class="modal-backdrop" id="student-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title">Add New Student</h3>
+        <button class="modal-close" id="modal-close">&times;</button>
+      </div>
+      <form id="student-form">
+        <input type="hidden" id="form-action" value="ADD">
+        <div class="form-group">
+          <label for="student-id-input">Enrollment ID</label>
+          <input type="text" class="form-input" id="student-id-input" placeholder="e.g. CS-2024-050" required>
+        </div>
+        <div class="form-group">
+          <label for="student-name-input">Full Name</label>
+          <input type="text" class="form-input" id="student-name-input" placeholder="e.g. Rahul Sen" required>
+        </div>
+        <div class="form-group">
+          <label for="student-dept-input">Department</label>
+          <select class="form-select" id="student-dept-input" required>
+            <option value="CS">Computer Science</option>
+            <option value="ECE">Electronics</option>
+            <option value="ME">Mechanical</option>
+            <option value="EE">Electrical</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="student-email-input">Email Address</label>
+          <input type="email" class="form-input" id="student-email-input" placeholder="e.g. rahul.s@college.edu" required>
+        </div>
+        <div class="form-group">
+          <label for="student-rfid-input">RFID UID Tag Code</label>
+          <input type="text" class="form-input" id="student-rfid-input" placeholder="e.g. RFID-1244-S" required>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn" id="modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="modal-save-btn">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Loading scripts in correct order -->
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
